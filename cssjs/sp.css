@@ -7,7 +7,7 @@ body {
   padding: 0 1em;
 }
 h1, h2, h3, h4, h5, h6 {
-  margin: 1em 0 0.5em 0;
+  margin: 1.25em 0 0.5em 0;
   line-height: 1.2;
 }
 a:link {
@@ -45,11 +45,13 @@ figcaption {
   font-size: small;
 }
 pre, code, samp, kbd {
-  color: #009;
   font-family: monospace, monospace;
 }
-pre kbd {
-  color: #060;
+pre, code, kbd {
+  color: #050;
+}
+samp {
+  color: #730;
 }
 pre, blockquote {
   background: #eee;
@@ -111,8 +113,8 @@ a img:hover {
 
 @media (prefers-color-scheme: dark) {
   body {
+    background: #111;
     color: #bbb;
-    background: #222;
   }
   a:link {
     color: #9bf;
@@ -124,19 +126,20 @@ a img:hover {
     color: #9cf;
   }
   a:active {
-    color: #faa;
+    color: #f99;
   }
-  pre, code, samp, kbd {
-    color: #6cf;
+  pre, code, kbd {
+    color: #9c6;
+    font-family: monospace, monospace;
   }
-  pre kbd {
-    color: #9c9;
+  samp {
+    color: #db0;
   }
   pre, blockquote {
-    background: #111;
+    background: #000;
   }
   blockquote {
-    border-color: #444;
+    border-color: #333;
   }
   th, td {
     border-color: #666;
