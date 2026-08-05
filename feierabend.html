@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Feierabend Calculator</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top, rgba(59, 130, 246, 0.16), transparent 38%),
+        #f3f4f6;
+    }
+
+    main {
+      width: min(100%, 460px);
+      padding: 24px;
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 20px 60px rgba(17, 24, 39, 0.12);
+      backdrop-filter: blur(14px);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.65rem, 6vw, 2.25rem);
+      line-height: 1.1;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label,
+    legend {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 700;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .duration-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input,
+    button {
+      min-height: 48px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font: inherit;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      background: #fff;
+      color: #111827;
+    }
+
+    button {
+      padding: 10px 15px;
+      cursor: pointer;
+      background: #111827;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .unit {
+      position: relative;
+    }
+
+    .unit span {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      pointer-events: none;
+    }
+
+    .unit input {
+      padding-right: 48px;
+    }
+
+    .result {
+      margin-top: 24px;
+      padding: 22px;
+      border-radius: 17px;
+      background: #111827;
+      color: #fff;
+      text-align: center;
+    }
+
+    .result small {
+      display: block;
+      margin-bottom: 5px;
+      color: #cbd5e1;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    #endTime {
+      display: block;
+      font-size: clamp(2.6rem, 14vw, 4.5rem);
+      font-weight: 850;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #details {
+      margin: 10px 0 0;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .error {
+      background: #7f1d1d;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        background: #030712;
+        color: #f9fafb;
+      }
+
+      body {
+        background:
+          radial-gradient(circle at top, rgba(37, 99, 235, 0.22), transparent 38%),
+          #030712;
+      }
+
+      main {
+        border-color: rgba(255, 255, 255, 0.1);
+        background: rgba(17, 24, 39, 0.92);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      }
+
+      .intro {
+        color: #9ca3af;
+      }
+
+      input {
+        border-color: #374151;
+        background: #111827;
+        color: #f9fafb;
+      }
+
+      button {
+        border-color: #e5e7eb;
+        background: #f9fafb;
+        color: #111827;
+      }
+
+      .result {
+        background: #2563eb;
+      }
+
+      .result small,
+      #details {
+        color: #dbeafe;
+      }
+
+      .error {
+        background: #991b1b;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Feierabend Calculator</h1>
+    <p class="intro">Enter when you started. The default total presence is 8 hours 30 minutes, including the 30-minute break.</p>
+
+    <div class="field">
+      <label for="startTime">Start time</label>
+      <div class="row">
+        <input id="startTime" type="time" required>
+        <button id="nowButton" type="button">Now</button>
+      </div>
+    </div>
+
+    <fieldset class="field" style="border:0;padding:0;margin-inline:0">
+      <legend>Total time at work</legend>
+      <div class="duration-row">
+        <div class="unit">
+          <input id="presenceHours" type="number" min="0" step="1" value="8" inputmode="numeric">
+          <span>hr</span>
+        </div>
+        <div class="unit">
+          <input id="presenceMinutes" type="number" min="0" max="59" step="1" value="30" inputmode="numeric">
+          <span>min</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <section class="result" id="result" aria-live="polite">
+      <small>Go home at</small>
+      <output id="endTime">--:--</output>
+      <p id="details">Enter a start time.</p>
+    </section>
+  </main>
+
+  <script>
+    const elements = {
+      start: document.querySelector("#startTime"),
+      presenceHours: document.querySelector("#presenceHours"),
+      presenceMinutes: document.querySelector("#presenceMinutes"),
+      nowButton: document.querySelector("#nowButton"),
+      result: document.querySelector("#result"),
+      endTime: document.querySelector("#endTime"),
+      details: document.querySelector("#details")
+    };
+
+    const pad = value => String(value).padStart(2, "0");
+
+    function parseTime(value) {
+      if (!/^\d{2}:\d{2}$/.test(value)) return null;
+      const [hours, minutes] = value.split(":").map(Number);
+      if (hours > 23 || minutes > 59) return null;
+      return hours * 60 + minutes;
+    }
+
+    function formatClock(totalMinutes) {
+      const normalized = ((totalMinutes % 1440) + 1440) % 1440;
+      return `${pad(Math.floor(normalized / 60))}:${pad(normalized % 60)}`;
+    }
+
+    function calculate() {
+      const startMinutes = parseTime(elements.start.value);
+      const presenceHours = Number(elements.presenceHours.value);
+      const presenceMinutes = Number(elements.presenceMinutes.value);
+
+      const valuesValid =
+        startMinutes !== null &&
+        Number.isFinite(presenceHours) &&
+        Number.isFinite(presenceMinutes) &&
+        presenceHours >= 0 &&
+        presenceMinutes >= 0 &&
+        presenceMinutes <= 59;
+
+      if (!valuesValid) {
+        elements.result.classList.add("error");
+        elements.endTime.textContent = "--:--";
+        elements.details.textContent = startMinutes === null
+          ? "Enter a valid start time."
+          : "Check the total-presence values.";
+        return;
+      }
+
+      elements.result.classList.remove("error");
+
+      const totalPresence = presenceHours * 60 + presenceMinutes;
+      const endTotal = startMinutes + totalPresence;
+      const dayOffset = Math.floor(endTotal / 1440);
+
+      elements.endTime.textContent = formatClock(endTotal);
+
+      const nextDayText =
+        dayOffset === 1 ? " - next day" :
+        dayOffset > 1 ? ` - ${dayOffset} days later` :
+        "";
+
+      elements.details.textContent =
+        `${formatClock(startMinutes)} + ${presenceHours}h ${pad(presenceMinutes)}m total presence${nextDayText}`;
+
+      localStorage.setItem("feierabend-settings-v2", JSON.stringify({
+        start: elements.start.value,
+        presenceHours,
+        presenceMinutes
+      }));
+    }
+
+    function setCurrentTime() {
+      const now = new Date();
+      elements.start.value = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      calculate();
+    }
+
+    function restoreSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("feierabend-settings-v2"));
+        if (!saved) return;
+
+        elements.start.value = saved.start || "";
+        elements.presenceHours.value = saved.presenceHours ?? 8;
+        elements.presenceMinutes.value = saved.presenceMinutes ?? 30;
+      } catch {
+        localStorage.removeItem("feierabend-settings-v2");
+      }
+    }
+
+    [elements.start, elements.presenceHours, elements.presenceMinutes].forEach(element => {
+      element.addEventListener("input", calculate);
+    });
+
+    elements.nowButton.addEventListener("click", setCurrentTime);
+
+    restoreSettings();
+    calculate();
+  </script>
+</body>
+</html>
